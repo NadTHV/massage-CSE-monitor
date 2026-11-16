@@ -1,0 +1,43 @@
+name: Surveillance creneaux massages CE
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: massage-monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Installer les dependances
+        run: pip install -r requirements.txt
+
+      - name: Verifier les creneaux disponibles
+        env:
+          SUPERSAAS_EMAIL: ${{ secrets.SUPERSAAS_EMAIL }}
+          SUPERSAAS_PASSWORD: ${{ secrets.SUPERSAAS_PASSWORD }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          ALERT_TO: EMAIL_REDACTED
+        run: python monitor.py
+
+      - name: Sauvegarder l'etat de surveillance
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet || git commit -m "Mise a jour etat surveillance [skip ci]"
+          git push
