@@ -5,6 +5,8 @@ Variables d'environnement attendues :
 - SUPERSAAS_EMAIL / SUPERSAAS_PASSWORD : identifiants du compte SuperSaaS
 - GMAIL_USER / GMAIL_APP_PASSWORD      : compte Gmail utilise pour envoyer l'alerte
 - ALERT_TO (optionnel)                  : adresse destinataire (defaut EMAIL_REDACTED)
+- NTFY_TOPIC (optionnel)                : sujet ntfy.sh pour recevoir une notification push
+                                           sur le telephone en plus de l'e-mail
 - RESEND_MINUTES (optionnel)            : delai avant de renvoyer une alerte si des
                                            creneaux restent disponibles (defaut 120 min)
 """
@@ -68,6 +70,26 @@ def send_email(subject: str, body: str) -> None:
         server.sendmail(gmail_user, [to_email], msg.as_string())
 
 
+def send_push(title: str, body: str) -> None:
+    topic = os.environ.get("NTFY_TOPIC")
+    if not topic:
+        return  # notification push non configuree, on l'ignore simplement
+    try:
+        requests.post(
+            f"https://ntfy.sh/{topic}",
+            data=body.encode("utf-8"),
+            headers={"Title": title, "Priority": "urgent", "Tags": "rotating_light"},
+            timeout=10,
+        )
+    except requests.RequestException as exc:
+        print(f"Echec envoi notification push ntfy : {exc}")
+
+
+def send_alert(subject: str, body: str) -> None:
+    send_email(subject, body)
+    send_push(subject, body)
+
+
 def login(session: requests.Session) -> bool:
     email = os.environ["SUPERSAAS_EMAIL"]
     password = os.environ["SUPERSAAS_PASSWORD"]
@@ -93,7 +115,7 @@ def main() -> None:
 
     if not login(session):
         print("Echec de connexion SuperSaaS.")
-        send_email(
+        send_alert(
             "\u26a0\ufe0f Surveillance massages CE : echec de connexion",
             "Le script n'a pas reussi a se connecter a SuperSaaS.\n"
             "Verifie que l'email / mot de passe sont toujours valides (secrets du depot).",
@@ -121,7 +143,7 @@ def main() -> None:
         should_alert = elapsed_min >= RESEND_MINUTES
 
     if should_alert:
-        send_email(
+        send_alert(
             "\U0001f6a8 Creneau(x) de massage disponible(s) !",
             "Des creneaux sont disponibles sur la page SuperSaaS :\n"
             f"{FREE_URL}\n\n"

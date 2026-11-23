@@ -30,6 +30,7 @@ de laisser un PC allumé.
    + push. Par exemple depuis ce dossier :
 
    ```powershell
+   cd "C:\Users\ndnthv\files\massage-monitor"
    git init
    git add .
    git commit -m "Surveillance creneaux massages CE"
@@ -52,6 +53,8 @@ Il faut un compte Gmail capable d'envoyer l'alerte par SMTP :
 Tu peux utiliser ton propre Gmail (EMAIL_REDACTED si c'est un Gmail) ou
 un autre compte Gmail dédié à l'envoi.
 
+
+
 ## 3. Ajouter les secrets dans le dépôt GitHub
 
 Dans le dépôt GitHub → **Settings → Secrets and variables → Actions → New
@@ -63,9 +66,12 @@ repository secret**, ajoute :
 | `SUPERSAAS_PASSWORD`   | ton mot de passe SuperSaaS                            |
 | `GMAIL_USER`           | l'adresse Gmail qui enverra les alertes               |
 | `GMAIL_APP_PASSWORD`   | le mot de passe d'application généré à l'étape 2      |
+| `NTFY_TOPIC` (optionnel) | le nom de sujet ntfy.sh choisi dans l'appli (ex. `mon-topic-prive-xxxxx`), pour recevoir en plus une notification push instantanée sur le téléphone |
 
 (L'adresse destinataire `EMAIL_REDACTED` est déjà dans le workflow, pas
 besoin de secret pour ça.)
+
+
 
 ## 4. Activer et tester
 
