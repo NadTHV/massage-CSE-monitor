@@ -45,7 +45,7 @@ def in_watch_window(now_paris: datetime) -> bool:
 
 def load_state() -> dict:
     if os.path.exists(STATE_FILE):
-        with open(STATE_FILE, "r", encoding="utf-8") as f:
+        with open(STATE_FILE, "r", encoding="utf-8-sig") as f:
             return json.load(f)
     return {"status": "none", "last_alert": None}
 
