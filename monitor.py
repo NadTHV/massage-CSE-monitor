@@ -75,10 +75,17 @@ def send_push(title: str, body: str) -> None:
     if not topic:
         return  # notification push non configuree, on l'ignore simplement
     try:
+        # On utilise l'API JSON de ntfy (et non les en-tetes HTTP) car les en-tetes
+        # doivent etre en latin-1 et ne supportent pas les emojis du titre/message.
         requests.post(
-            f"https://ntfy.sh/{topic}",
-            data=body.encode("utf-8"),
-            headers={"Title": title, "Priority": "urgent", "Tags": "rotating_light"},
+            "https://ntfy.sh/",
+            json={
+                "topic": topic,
+                "title": title,
+                "message": body,
+                "priority": 5,
+                "tags": ["rotating_light"],
+            },
             timeout=10,
         )
     except requests.RequestException as exc:
