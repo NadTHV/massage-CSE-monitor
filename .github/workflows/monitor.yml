@@ -1,8 +1,12 @@
 name: Surveillance creneaux massages CE
 
+# Le declenchement principal (toutes les 10 min) se fait depuis l'exterieur
+# (cron-job.org) via l'API GitHub "workflow_dispatch", car GitHub n'honore pas
+# de maniere fiable les crons internes tres frequents. Le cron ci-dessous ne
+# sert que de filet de securite en cas d'indisponibilite du service externe.
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "0 * * * *"
   workflow_dispatch: {}
 
 permissions:

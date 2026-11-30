@@ -79,9 +79,49 @@ besoin de secret pour ça.)
 2. Clique sur le workflow "Surveillance creneaux massages CE" → **Run
    workflow** pour le lancer manuellement une première fois et vérifier que
    tout fonctionne (regarde les logs).
-3. Ensuite il tournera automatiquement toutes les 10 minutes, toute la
-   journée ; le script lui-même ignore les exécutions en dehors de la plage
-   6h-22h (heure de Paris), donc aucun mail ne sera envoyé la nuit.
+3. ⚠️ GitHub n'honore pas de manière fiable les crons internes très fréquents
+   (type toutes les 10 min) : en pratique il peut ne déclencher le workflow
+   que 3 à 4 fois par jour. Pour un vrai rythme de 10 minutes, il faut
+   ajouter un déclencheur externe (voir section 5 ci-dessous). Le cron
+   interne du workflow ne sert alors que de filet de sécurité (1 fois/heure).
+
+## 5. Déclencheur externe fiable (cron-job.org)
+
+Pour que le workflow se lance vraiment toutes les 10 minutes, un service
+externe gratuit appelle l'API GitHub à intervalle régulier.
+
+### a. Créer un jeton d'accès GitHub (PAT)
+
+1. Va sur https://github.com/settings/personal-access-tokens/new
+2. **Resource owner** : ton compte (ex. NadTHV)
+3. **Repository access** : *Only select repositories* → choisis
+   `massage-CSE-monitor`
+4. **Permissions** → **Repository permissions** → **Actions** : *Read and
+   write*
+5. Choisis une expiration (ex. 1 an), puis **Generate token**.
+6. Copie le jeton affiché (il ne sera plus jamais réaffiché) et garde-le de
+   côté, il sert uniquement à l'étape suivante.
+
+### b. Configurer cron-job.org
+
+1. Crée un compte gratuit sur https://cron-job.org
+2. Dans ton profil (icône en haut à droite) → **Settings**, règle le
+   **Timezone** sur `Europe/Paris`.
+3. **Create cronjob** :
+   - **Title** : `Surveillance massages CE`
+   - **URL** :
+     `https://api.github.com/repos/NadTHV/massage-CSE-monitor/actions/workflows/monitor.yml/dispatches`
+   - **Execution schedule** → onglet **Custom** → coche les heures 6 à 21 et
+     "every 10 minutes" (ou utilise l'expression cron avancée
+     `*/10 6-21 * * *`)
+   - Onglet **Advanced** :
+     - **Request method** : `POST`
+     - **Headers** : ajoute
+       - `Authorization: Bearer <colle ton jeton GitHub ici>`
+       - `Accept: application/vnd.github+json`
+     - **Body** (raw) : `{"ref":"main"}`
+4. Enregistre. cron-job.org appellera désormais GitHub toutes les 10 min
+   entre 6h et 22h (heure de Paris) pour déclencher le workflow.
 
 ## Comportement des alertes
 
