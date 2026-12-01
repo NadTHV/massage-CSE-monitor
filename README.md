@@ -134,6 +134,21 @@ externe gratuit appelle l'API GitHub à intervalle régulier.
   bloqué...), un e-mail d'avertissement est envoyé pour te prévenir que la
   surveillance ne fonctionne plus.
 
+## Modifier les horaires et la fréquence de surveillance
+
+- **Horaires de surveillance (actuellement 6h-22h)** : modifie les
+  constantes `START_HOUR` et `END_HOUR` en haut du fichier `monitor.py`.
+  C'est le garde-fou qui empêche le script d'envoyer une alerte en dehors de
+  cette plage, même s'il est déclenché.
+- **Fréquence de vérification (actuellement toutes les 10 min)** : elle est
+  pilotée par le service externe **cron-job.org** (pas par un fichier du
+  dépôt). Va sur https://cron-job.org, ouvre la tâche "Surveillance massages
+  CE" et modifie son **Execution schedule**.
+
+⚠️ Si tu changes les horaires dans `monitor.py`, pense à aligner les heures
+cochées dans cron-job.org, sinon celui-ci déclenchera des exécutions
+inutiles en dehors de la plage surveillée.
+
 ## Remarques
 
 - Le fichier `state.json` est mis à jour automatiquement par le workflow
