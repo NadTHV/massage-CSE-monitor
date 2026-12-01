@@ -29,6 +29,9 @@ jobs:
       - name: Installer les dependances
         run: pip install -r requirements.txt
 
+      - name: Installer le navigateur Playwright
+        run: python -m playwright install --with-deps chromium
+
       - name: Verifier les creneaux disponibles
         env:
           SUPERSAAS_EMAIL: ${{ secrets.SUPERSAAS_EMAIL }}

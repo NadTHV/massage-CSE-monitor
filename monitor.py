@@ -1,5 +1,10 @@
-"""Surveille la page SuperSaaS des massages du CE et envoie un e-mail
+"""Surveille la page SuperSaaS des massages du CE et envoie une alerte
 quand un creneau devient disponible.
+
+La page du planning SuperSaaS charge son contenu dynamiquement via
+JavaScript (le planning n'existe pas dans le HTML brut). On utilise donc
+Playwright (navigateur headless) pour charger la page comme le ferait un
+vrai navigateur, puis on lit le texte reellement affiche.
 
 Variables d'environnement attendues :
 - SUPERSAAS_EMAIL / SUPERSAAS_PASSWORD : identifiants du compte SuperSaaS
@@ -17,15 +22,17 @@ import smtplib
 import sys
 from datetime import datetime
 from email.mime.text import MIMEText
+from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 import requests
+from playwright.sync_api import sync_playwright
 
 BASE = "https://www.supersaas.fr"
 SCHEDULE_ID = "SCHEDULE_ID_REDACTED"
 SCHEDULE_NAME = "SCHEDULE_NAME_REDACTED"
 AFTER_PATH = f"/schedule/{SCHEDULE_ID}/{SCHEDULE_NAME}?view=free"
-LOGIN_URL = f"{BASE}/schedule/login/{SCHEDULE_ID}/{SCHEDULE_NAME}?after={requests.utils.quote(AFTER_PATH, safe='')}"
+LOGIN_URL = f"{BASE}/schedule/login/{SCHEDULE_ID}/{SCHEDULE_NAME}?after={quote(AFTER_PATH, safe='')}"
 FREE_URL = f"{BASE}{AFTER_PATH}"
 
 NO_SLOTS_TEXT = "Aucun cr\u00e9neau disponible trouv\u00e9"
@@ -97,18 +104,38 @@ def send_alert(subject: str, body: str) -> None:
     send_push(subject, body)
 
 
-def login(session: requests.Session) -> bool:
+def fetch_schedule_text() -> tuple[bool, str]:
+    """Se connecte via un navigateur headless et renvoie (connexion_ok, texte_visible)."""
     email = os.environ["SUPERSAAS_EMAIL"]
     password = os.environ["SUPERSAAS_PASSWORD"]
 
-    session.get(LOGIN_URL, timeout=20)  # recupere les cookies initiaux
-    resp = session.post(
-        LOGIN_URL,
-        data={"name": email, "password": password, "remember": "K"},
-        timeout=20,
-        allow_redirects=True,
-    )
-    return LOGIN_MARKER not in resp.text
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        page = browser.new_page()
+        page.set_default_timeout(30000)
+
+        page.goto(FREE_URL, wait_until="networkidle")
+
+        if page.locator("#name").count() > 0:
+            # Pas encore connecte : on remplit le formulaire d'identification.
+            page.fill("#name", email)
+            page.fill("#password", password)
+            page.click("button[type=submit]")
+            page.wait_for_load_state("networkidle")
+
+        body_text = page.inner_text("body")
+        connected = LOGIN_MARKER not in body_text
+
+        if connected:
+            # S'assurer d'etre bien sur la vue des creneaux libres et laisser
+            # le temps au planning (charge en Ajax) de s'afficher.
+            if page.url.split("?")[0] != FREE_URL.split("?")[0] or "view=free" not in page.url:
+                page.goto(FREE_URL, wait_until="networkidle")
+            page.wait_for_timeout(1500)
+            body_text = page.inner_text("body")
+
+        browser.close()
+        return connected, body_text
 
 
 def main() -> None:
@@ -117,10 +144,9 @@ def main() -> None:
         print(f"Hors plage horaire de surveillance ({now_paris.isoformat()}), arret.")
         return
 
-    session = requests.Session()
-    session.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+    connected, page_text = fetch_schedule_text()
 
-    if not login(session):
+    if not connected:
         print("Echec de connexion SuperSaaS.")
         send_alert(
             "\u26a0\ufe0f Surveillance massages CE : echec de connexion",
@@ -129,36 +155,10 @@ def main() -> None:
         )
         sys.exit(1)
 
-    resp = session.get(FREE_URL, timeout=20)
-    page = resp.text
-
-    # --- Diagnostic temporaire : a retirer une fois le probleme identifie ---
-    import re
-
-    print(f"[diag] URL finale apres redirection : {resp.url}")
-    print(f"[diag] Taille de la page recue : {len(page)} caracteres")
-    print(f"[diag] Contient 'login'/'identifier' : {'identifier' in page.lower()}")
-    print(f"[diag] Nombre de balises <script> : {page.lower().count('<script')}")
-
-    # Texte visible approximatif (tags retires) pour voir ce que contient vraiment
-    # la page HTML brute recue (sans execution JavaScript).
-    text_only = re.sub(r"<script[^>]*>.*?</script>", " ", page, flags=re.S | re.I)
-    text_only = re.sub(r"<style[^>]*>.*?</style>", " ", text_only, flags=re.S | re.I)
-    text_only = re.sub(r"<[^>]+>", " ", text_only)
-    text_only = re.sub(r"\s+", " ", text_only).strip()
-    print(f"[diag] Texte visible (sans balises), {len(text_only)} caracteres :")
-    print(text_only[:3000])
-
-    # Indices d'un chargement dynamique du contenu (AJAX / JS) a reperer dans les logs
-    for hint in ["fetch(", "XMLHttpRequest", "api/", "ajax", "/schedule/free", "data-url", "json"]:
-        if hint.lower() in page.lower():
-            print(f"[diag] Indice de chargement dynamique trouve : '{hint}'")
-    # --- Fin diagnostic temporaire ---
-
     state = load_state()
     now_epoch = now_paris.timestamp()
 
-    if NO_SLOTS_TEXT in page:
+    if NO_SLOTS_TEXT in page_text:
         print("Aucun creneau disponible.")
         state["status"] = "none"
         save_state(state)
@@ -187,3 +187,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
