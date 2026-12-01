@@ -132,6 +132,17 @@ def main() -> None:
     resp = session.get(FREE_URL, timeout=20)
     page = resp.text
 
+    # --- Diagnostic temporaire : a retirer une fois le probleme identifie ---
+    print(f"[diag] URL finale apres redirection : {resp.url}")
+    print(f"[diag] Taille de la page recue : {len(page)} caracteres")
+    print(f"[diag] Contient 'login'/'identifier' : {'identifier' in page.lower()}")
+    idx = page.lower().find("cr\u00e9neau")
+    if idx != -1:
+        print(f"[diag] Extrait autour du mot 'creneau' : ...{page[max(0, idx-150):idx+150]}...")
+    else:
+        print("[diag] Le mot 'creneau' n'apparait nulle part dans la page recue.")
+    # --- Fin diagnostic temporaire ---
+
     state = load_state()
     now_epoch = now_paris.timestamp()
 
