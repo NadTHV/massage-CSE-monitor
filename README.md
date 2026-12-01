@@ -137,7 +137,7 @@ externe gratuit appelle l'API GitHub à intervalle régulier.
 
 ## Modifier les horaires et la fréquence de surveillance
 
-- **Horaires de surveillance (actuellement 6h-22h)** : modifie les
+- **Horaires de surveillance (actuellement 8h-22h)** : modifie les
   constantes `START_HOUR` et `END_HOUR` en haut du fichier `monitor.py`.
   C'est le garde-fou qui empêche le script d'envoyer une alerte en dehors de
   cette plage, même s'il est déclenché.
