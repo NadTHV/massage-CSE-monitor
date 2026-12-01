@@ -40,8 +40,8 @@ LOGIN_MARKER = "S\u2019identifier pour l\u2019agenda"  # uniquement present sur 
 
 STATE_FILE = "state.json"
 TZ_PARIS = ZoneInfo("Europe/Paris")
-START_HOUR = 6
-END_HOUR = 22  # borne exclusive -> surveillance active de 06:00 a 21:59
+START_HOUR = 8
+END_HOUR = 22  # borne exclusive -> surveillance active de 08:00 a 21:59
 
 RESEND_MINUTES = int(os.environ.get("RESEND_MINUTES", "120"))
 
