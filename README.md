@@ -5,8 +5,8 @@ Paris) la page :
 https://www.supersaas.fr/schedule/SCHEDULE_ID_REDACTED/SCHEDULE_NAME_REDACTED?view=free
 
 - Si la page contient "Aucun créneau disponible trouvé" → rien ne se passe.
-- Sinon (un créneau est disponible) → un e-mail est envoyé à
-  **EMAIL_REDACTED**.
+- Sinon (un créneau est disponible) → un e-mail est envoyé à l'adresse
+  configurée dans le secret `ALERT_TO` (voir section 3).
 
 Le tout tourne gratuitement dans le cloud via **GitHub Actions**, pas besoin
 de laisser un PC allumé.
@@ -50,8 +50,8 @@ Il faut un compte Gmail capable d'envoyer l'alerte par SMTP :
    Google te donne un mot de passe de 16 caractères : **garde-le**, c'est
    celui à utiliser (pas ton mot de passe Gmail normal).
 
-Tu peux utiliser ton propre Gmail (EMAIL_REDACTED si c'est un Gmail) ou
-un autre compte Gmail dédié à l'envoi.
+Tu peux utiliser ton propre Gmail (ce sera la valeur du secret `GMAIL_USER`,
+voir section 3) ou un autre compte Gmail dédié à l'envoi.
 
 
 
@@ -66,10 +66,11 @@ repository secret**, ajoute :
 | `SUPERSAAS_PASSWORD`   | ton mot de passe SuperSaaS                            |
 | `GMAIL_USER`           | l'adresse Gmail qui enverra les alertes               |
 | `GMAIL_APP_PASSWORD`   | le mot de passe d'application généré à l'étape 2      |
+| `ALERT_TO`             | l'adresse e-mail destinataire des alertes             |
 | `NTFY_TOPIC` (optionnel) | le nom de sujet ntfy.sh choisi dans l'appli (ex. `mon-topic-prive-xxxxx`), pour recevoir en plus une notification push instantanée sur le téléphone |
 
-(L'adresse destinataire `EMAIL_REDACTED` est déjà dans le workflow, pas
-besoin de secret pour ça.)
+(L'adresse destinataire n'est plus écrite en clair dans le workflow ; elle
+est entièrement définie par le secret `ALERT_TO` ci-dessus.)
 
 
 

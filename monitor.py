@@ -9,7 +9,7 @@ vrai navigateur, puis on lit le texte reellement affiche.
 Variables d'environnement attendues :
 - SUPERSAAS_EMAIL / SUPERSAAS_PASSWORD : identifiants du compte SuperSaaS
 - GMAIL_USER / GMAIL_APP_PASSWORD      : compte Gmail utilise pour envoyer l'alerte
-- ALERT_TO (optionnel)                  : adresse destinataire (defaut EMAIL_REDACTED)
+- ALERT_TO                               : adresse e-mail destinataire des alertes
 - NTFY_TOPIC (optionnel)                : sujet ntfy.sh pour recevoir une notification push
                                            sur le telephone en plus de l'e-mail
 - RESEND_MINUTES (optionnel)            : delai avant de renvoyer une alerte si des
@@ -65,7 +65,7 @@ def save_state(state: dict) -> None:
 def send_email(subject: str, body: str) -> None:
     gmail_user = os.environ["GMAIL_USER"]
     gmail_pass = os.environ["GMAIL_APP_PASSWORD"]
-    to_email = os.environ.get("ALERT_TO", "EMAIL_REDACTED")
+    to_email = os.environ["ALERT_TO"]
 
     msg = MIMEText(body, "plain", "utf-8")
     msg["Subject"] = subject
