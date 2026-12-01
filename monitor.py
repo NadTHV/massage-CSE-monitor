@@ -133,14 +133,26 @@ def main() -> None:
     page = resp.text
 
     # --- Diagnostic temporaire : a retirer une fois le probleme identifie ---
+    import re
+
     print(f"[diag] URL finale apres redirection : {resp.url}")
     print(f"[diag] Taille de la page recue : {len(page)} caracteres")
     print(f"[diag] Contient 'login'/'identifier' : {'identifier' in page.lower()}")
-    idx = page.lower().find("cr\u00e9neau")
-    if idx != -1:
-        print(f"[diag] Extrait autour du mot 'creneau' : ...{page[max(0, idx-150):idx+150]}...")
-    else:
-        print("[diag] Le mot 'creneau' n'apparait nulle part dans la page recue.")
+    print(f"[diag] Nombre de balises <script> : {page.lower().count('<script')}")
+
+    # Texte visible approximatif (tags retires) pour voir ce que contient vraiment
+    # la page HTML brute recue (sans execution JavaScript).
+    text_only = re.sub(r"<script[^>]*>.*?</script>", " ", page, flags=re.S | re.I)
+    text_only = re.sub(r"<style[^>]*>.*?</style>", " ", text_only, flags=re.S | re.I)
+    text_only = re.sub(r"<[^>]+>", " ", text_only)
+    text_only = re.sub(r"\s+", " ", text_only).strip()
+    print(f"[diag] Texte visible (sans balises), {len(text_only)} caracteres :")
+    print(text_only[:3000])
+
+    # Indices d'un chargement dynamique du contenu (AJAX / JS) a reperer dans les logs
+    for hint in ["fetch(", "XMLHttpRequest", "api/", "ajax", "/schedule/free", "data-url", "json"]:
+        if hint.lower() in page.lower():
+            print(f"[diag] Indice de chargement dynamique trouve : '{hint}'")
     # --- Fin diagnostic temporaire ---
 
     state = load_state()
