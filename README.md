@@ -1,3 +1,6 @@
+> ## ⚠️ Projet personnel, pas d'intérêt pour vous ⚠️
+> ## ⚠️ Personal project, no interest to you ⚠️
+
 # Surveillance des créneaux "Massages du CE" (SuperSaaS)
 
 Ce petit projet vérifie régulièrement (voir fréquence et horaires actuels
