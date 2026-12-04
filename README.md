@@ -1,7 +1,8 @@
 > ## ⚠️ Projet personnel, pas d'intérêt pour vous ⚠️
-> ## ⚠️ Personal project, no interest to you ⚠️
 >
 > Je passe mon projet en public, juste pour les Actions gratuites, car il n'a aucun intérêt pour le public car trop personnel.
+>
+> ## ⚠️ Personal project, no interest to you ⚠️
 >
 > I'm making my project public just to get the free Actions minutes, since it has no interest to the public — it's way too personal.
 
