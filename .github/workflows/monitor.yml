@@ -34,6 +34,8 @@ jobs:
         env:
           SUPERSAAS_EMAIL: ${{ secrets.SUPERSAAS_EMAIL }}
           SUPERSAAS_PASSWORD: ${{ secrets.SUPERSAAS_PASSWORD }}
+          SUPERSAAS_SCHEDULE_ID: ${{ secrets.SUPERSAAS_SCHEDULE_ID }}
+          SUPERSAAS_SCHEDULE_NAME: ${{ secrets.SUPERSAAS_SCHEDULE_NAME }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           ALERT_TO: ${{ secrets.ALERT_TO }}

@@ -1,8 +1,9 @@
 # Surveillance des créneaux "Massages du CE" (SuperSaaS)
 
 Ce petit projet vérifie régulièrement (voir fréquence et horaires actuels
-configurés sur cron-job.org et dans `monitor.py`) la page :
-https://www.supersaas.fr/schedule/SCHEDULE_ID_REDACTED/SCHEDULE_NAME_REDACTED?view=free
+configurés sur cron-job.org et dans `monitor.py`) une page de planning
+SuperSaaS (identifiant du planning configuré via les secrets
+`SUPERSAAS_SCHEDULE_ID` / `SUPERSAAS_SCHEDULE_NAME`, voir section 3) :
 
 - Si la page contient "Aucun créneau disponible trouvé" → rien ne se passe.
 - Sinon (un créneau est disponible) → un e-mail est envoyé à l'adresse
@@ -64,13 +65,17 @@ repository secret**, ajoute :
 |------------------------|------------------------------------------------------|
 | `SUPERSAAS_EMAIL`      | ton adresse e-mail de connexion à SuperSaaS           |
 | `SUPERSAAS_PASSWORD`   | ton mot de passe SuperSaaS                            |
+| `SUPERSAAS_SCHEDULE_ID`   | l'identifiant du planning, tel qu'il apparaît dans l'URL de ta page (`supersaas.fr/schedule/<ID>/<NOM>`) |
+| `SUPERSAAS_SCHEDULE_NAME` | le nom du planning, tel qu'il apparaît dans l'URL de ta page (partie `<NOM>`) |
 | `GMAIL_USER`           | l'adresse Gmail qui enverra les alertes               |
 | `GMAIL_APP_PASSWORD`   | le mot de passe d'application généré à l'étape 2      |
 | `ALERT_TO`             | l'adresse e-mail destinataire des alertes             |
 | `NTFY_TOPIC` (optionnel) | le nom de sujet ntfy.sh choisi dans l'appli (ex. `mon-topic-prive-xxxxx`), pour recevoir en plus une notification push instantanée sur le téléphone |
 
-(L'adresse destinataire n'est plus écrite en clair dans le workflow ; elle
-est entièrement définie par le secret `ALERT_TO` ci-dessus.)
+(L'adresse destinataire, l'identifiant et le nom du planning ne sont plus
+écrits en clair dans le code ou le workflow ; ils sont entièrement définis
+par les secrets `ALERT_TO`, `SUPERSAAS_SCHEDULE_ID` et
+`SUPERSAAS_SCHEDULE_NAME` ci-dessus.)
 
 
 

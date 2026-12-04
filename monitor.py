@@ -8,6 +8,9 @@ vrai navigateur, puis on lit le texte reellement affiche.
 
 Variables d'environnement attendues :
 - SUPERSAAS_EMAIL / SUPERSAAS_PASSWORD : identifiants du compte SuperSaaS
+- SUPERSAAS_SCHEDULE_ID / SUPERSAAS_SCHEDULE_NAME : identifiants du planning
+                                           SuperSaaS a surveiller (visibles dans l'URL
+                                           de la page, ex: supersaas.fr/schedule/<ID>/<NOM>)
 - GMAIL_USER / GMAIL_APP_PASSWORD      : compte Gmail utilise pour envoyer l'alerte
 - ALERT_TO                               : adresse e-mail destinataire des alertes
 - NTFY_TOPIC (optionnel)                : sujet ntfy.sh pour recevoir une notification push
@@ -22,17 +25,15 @@ import smtplib
 import sys
 from datetime import datetime
 from email.mime.text import MIMEText
-from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 import requests
 from playwright.sync_api import sync_playwright
 
 BASE = "https://www.supersaas.fr"
-SCHEDULE_ID = "SCHEDULE_ID_REDACTED"
-SCHEDULE_NAME = "SCHEDULE_NAME_REDACTED"
+SCHEDULE_ID = os.environ["SUPERSAAS_SCHEDULE_ID"]
+SCHEDULE_NAME = os.environ["SUPERSAAS_SCHEDULE_NAME"]
 AFTER_PATH = f"/schedule/{SCHEDULE_ID}/{SCHEDULE_NAME}?view=free"
-LOGIN_URL = f"{BASE}/schedule/login/{SCHEDULE_ID}/{SCHEDULE_NAME}?after={quote(AFTER_PATH, safe='')}"
 FREE_URL = f"{BASE}{AFTER_PATH}"
 
 NO_SLOTS_TEXT = "Aucun cr\u00e9neau disponible trouv\u00e9"
