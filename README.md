@@ -1,7 +1,7 @@
 # Surveillance des créneaux "Massages du CE" (SuperSaaS)
 
-Ce petit projet vérifie toutes les 10 minutes (entre 6h et 22h, heure de
-Paris) la page :
+Ce petit projet vérifie régulièrement (voir fréquence et horaires actuels
+configurés sur cron-job.org et dans `monitor.py`) la page :
 https://www.supersaas.fr/schedule/SCHEDULE_ID_REDACTED/SCHEDULE_NAME_REDACTED?view=free
 
 - Si la page contient "Aucun créneau disponible trouvé" → rien ne se passe.
@@ -158,3 +158,22 @@ inutiles en dehors de la plage surveillée.
 - GitHub peut retarder légèrement l'exécution des cron jobs en période de
   forte charge (quelques minutes de décalage possible), c'est normal et
   sans conséquence ici.
+
+## Consommation de minutes GitHub Actions
+
+Un compte GitHub gratuit dispose de 2000 minutes/mois d'Actions, **partagées
+entre tous tes dépôts privés**. Si tu dépasses ce quota sans carte bancaire
+enregistrée (ou sans limite de dépenses autorisée), GitHub bloque les
+exécutions avec une erreur du type *"recent account payments have failed or
+your spending limit needs to be increased"*.
+
+Pour limiter la consommation, le workflow utilise l'image Docker officielle
+`mcr.microsoft.com/playwright/python` qui contient déjà Chromium et ses
+dépendances système préinstallés : chaque run n'a donc plus besoin de les
+re-télécharger/installer, ce qui réduit fortement sa durée.
+
+Si le quota est malgré tout dépassé (plusieurs projets, fréquence élevée…),
+les solutions restantes sont : réduire la fréquence des vérifications
+(cron-job.org), rendre le dépôt public (minutes Actions illimitées et
+gratuites), ou ajouter une carte bancaire/un budget de dépenses sur
+https://github.com/settings/billing.
