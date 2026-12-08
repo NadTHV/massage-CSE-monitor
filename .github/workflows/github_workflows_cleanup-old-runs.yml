@@ -1,0 +1,45 @@
+name: Cleanup old workflow runs
+
+on:
+  schedule:
+    - cron: "0 * * * *" # Every hour
+  workflow_dispatch: # Allow manual runs
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete completed runs older than 2 days
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const cutoff = Date.now() - 2 * 24 * 60 * 60 * 1000;
+
+            const runs = await github.paginate(
+              github.rest.actions.listWorkflowRunsForRepo,
+              {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                per_page: 100,
+              }
+            );
+
+            const oldRuns = runs.filter(
+              run =>
+                run.status === "completed" &&
+                Date.parse(run.created_at) < cutoff
+            );
+
+            for (const run of oldRuns) {
+              core.info(`Deleting run ${run.id}, created ${run.created_at}`);
+              await github.rest.actions.deleteWorkflowRun({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                run_id: run.id,
+              });
+            }
+
+            core.info(`Deleted ${oldRuns.length} old completed run(s).`);
