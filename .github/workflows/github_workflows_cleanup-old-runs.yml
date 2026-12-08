@@ -2,7 +2,7 @@ name: Cleanup old workflow runs
 
 on:
   schedule:
-    - cron: "0 * * * *" # Every hour
+    - cron: "0 3 * * *" # Every day at 03h00
   workflow_dispatch: # Allow manual runs
 
 permissions:
