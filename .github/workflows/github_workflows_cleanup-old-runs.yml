@@ -33,13 +33,29 @@ jobs:
                 Date.parse(run.created_at) < cutoff
             );
 
-            for (const run of oldRuns) {
-              core.info(`Deleting run ${run.id}, created ${run.created_at}`);
-              await github.rest.actions.deleteWorkflowRun({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                run_id: run.id,
-              });
+            // La pagination peut se decaler pendant la suppression (les runs
+            // deja supprimes font glisser les pages suivantes), ce qui peut
+            // faire apparaitre deux fois le meme run. On deduplique par id.
+            const uniqueRuns = [...new Map(oldRuns.map(run => [run.id, run])).values()];
+
+            let deleted = 0;
+            for (const run of uniqueRuns) {
+              try {
+                core.info(`Deleting run ${run.id}, created ${run.created_at}`);
+                await github.rest.actions.deleteWorkflowRun({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  run_id: run.id,
+                });
+                deleted++;
+              } catch (err) {
+                if (err.status === 404) {
+                  // Deja supprime (course avec la pagination) : on ignore.
+                  core.info(`Run ${run.id} deja supprime, on continue.`);
+                } else {
+                  core.warning(`Echec suppression du run ${run.id}: ${err.message}`);
+                }
+              }
             }
 
-            core.info(`Deleted ${oldRuns.length} old completed run(s).`);
+            core.info(`Deleted ${deleted} old completed run(s).`);
