@@ -2,7 +2,7 @@ name: Cleanup old workflow runs
 
 on:
   schedule:
-    - cron: "0 3 * * *" # Every day at 03h00
+    - cron: "17 2 * * *" # Tous les jours a 03h17 heure de Paris (hiver) - decale de l'heure pile pour eviter les pics de charge GitHub
   workflow_dispatch: # Allow manual runs
 
 permissions:
